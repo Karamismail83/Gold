@@ -399,7 +399,7 @@ nav button[aria-current="page"]{background:color-mix(in srgb,var(--gold) 12%,tra
 <main>
 <section class="view" data-v="home">
   <div class="kgrid" id="kgrid"></div>
-  <div class="panel"><h2 data-i="rateTitle"></h2><div class="k3 k4"><div><label for="h24" class="kl" style="color:var(--k24)">24</label><input id="h24" type="number" min="0" step="any" inputmode="decimal"></div><div><label for="h21" class="kl" style="color:var(--k21)">21</label><input id="h21" type="number" min="0" step="any" inputmode="decimal"></div><div><label for="h18" class="kl" style="color:var(--k18)">18</label><input id="h18" type="number" min="0" step="any" inputmode="decimal"></div><div><label class="kl" data-i="totalVal"></label><output id="tval" class="tval">-</output></div></div><div id="liveBar" style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap"><span class="hint" id="liveStatus" aria-live="polite"></span><button type="button" class="btn" id="liveBtn"></button></div><div style="margin-top:10px"><label for="egp" data-i="egpRate"></label><input id="egp" type="number" min="0" step="any" inputmode="decimal"></div></div>
+  <div class="panel"><h2 data-i="rateTitle"></h2><div class="k3 k4"><div><label for="h24" class="kl" style="color:var(--k24)">24</label><input id="h24" type="number" min="0" step="any" inputmode="decimal"></div><div><label for="h21" class="kl" style="color:var(--k21)">21</label><input id="h21" type="number" min="0" step="any" inputmode="decimal"></div><div><label for="h18" class="kl" style="color:var(--k18)">18</label><input id="h18" type="number" min="0" step="any" inputmode="decimal"></div><div><label class="kl" data-i="totalVal"></label><output id="tval" class="tval">-</output></div></div><div id="liveBar" style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap"><span class="hint" id="liveStatus" aria-live="polite"></span><button type="button" class="btn" id="liveBtn"></button></div><div style="margin-top:10px"><label for="egp" data-i="egpRate"></label><input id="egp" type="number" min="0" step="any" inputmode="decimal"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap"><span class="hint" id="egpStatus" aria-live="polite"></span><button type="button" class="btn" id="egpBtn"></button></div></div></div>
   <div class="panel"><table class="ledger" id="ledger"></table></div>
   <div class="panel"><label for="scope" data-i="scope"></label><select id="scope"></select><div class="btns" style="margin-top:10px"><button class="btn primary" id="pdf" data-i="savePdf"></button><button class="btn" id="png" data-i="savePng"></button></div><div class="hint" id="busy" aria-live="polite"></div></div>
 </section>
@@ -445,7 +445,7 @@ const IC={home:'<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/>',add:'<circ
 const SI={karat:'<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/>',type:'<path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/>',date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},VI={grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>'},SORTS=["karat","type","date"];
 const K=[24,21,18],KC={24:"#E8B931",21:"#3CB98F",18:"#E7A4BE"};
 let S={lang:"ar",theme:"",cat:CATS[0],p24:"",p21:"",p18:"",pdate:"",egp:"",items:[],year:new Date().getFullYear(),prev:{"Gold yassmin":{"18":59.56,"21":187.44,"24":69.1}}};
-let liveInfo="",photoData=null,view="home",editId=null,pickId=null;
+let liveInfo="",egpInfo="",photoData=null,view="home",editId=null,pickId=null;
 try{const r=localStorage.getItem("gold-v2");if(r)Object.assign(S,JSON.parse(r))}catch(e){}
 /* الصور تُحفظ بالجودة الأصلية في IndexedDB (لا حد صغير مثل localStorage) */
 const IDB=new Promise(res=>{try{const q=indexedDB.open("gold-img",1);q.onupgradeneeded=()=>q.result.createObjectStore("i");q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
@@ -484,6 +484,9 @@ function render(){
   const live=S.liveMode!==false;
   $("liveStatus").textContent=live?(liveInfo||(S.lang==="ar"?"🟢 السعر الحي: جارٍ الاتصال…":"🟢 Live price: connecting…")):(S.lang==="ar"?"✏️ سعر يدوي (التحديث الحي متوقف) — عدّل الأرقام فوق براحتك":"✏️ Manual price (live updates paused) — edit the numbers above");
   $("liveBtn").textContent=live?(S.lang==="ar"?"تحديث الآن ↻":"Refresh now ↻"):(S.lang==="ar"?"رجوع للسعر الحي 🟢":"Back to live price 🟢");
+  const egpLive=S.egpLiveMode!==false;
+  $("egpStatus").textContent=egpLive?(egpInfo||(S.lang==="ar"?"🟢 سعر الريال بالجنيه (سعر السوق): جارٍ الاتصال…":"🟢 SAR→EGP market rate: connecting…")):(S.lang==="ar"?"✏️ سعر يدوي (اكتب سعر موبايلي باي اللي شفته بنفسك) — التحديث الحي متوقف":"✏️ Manual rate (enter the Mobily Pay rate you saw) — live updates paused");
+  $("egpBtn").textContent=egpLive?(S.lang==="ar"?"تحديث الآن ↻":"Refresh now ↻"):(S.lang==="ar"?"رجوع للسعر الحي 🟢":"Back to live rate 🟢");
   const its=S.items.filter(i=>i.category===S.cat);
   const pure=its.reduce((a,i)=>a+i.weight*i.karat/24,0);
   const cost=its.reduce((a,i)=>a+i.totalCost,0),p=parseFloat(S.p24)||0,r=parseFloat(S.egp)||0;
@@ -651,7 +654,7 @@ $("png").onclick=e=>busy(e.currentTarget,async()=>{
 });
 $("bak").onclick=async()=>{for(const i of S.items)if(!i.image)i.image=(await getImg(i.id))||null;dl("gold-backup.json",new Blob([JSON.stringify(S)],{type:"application/json"}))};
 $("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const o=JSON.parse(r.result);if(Array.isArray(o.items)){for(const i of o.items){if(typeof i.image==="string"&&i.image.length>8)await putImg(i.id,i.image);else i.image=null}Object.assign(S,o);save();render();autoEnh()}}catch(x){}};r.readAsText(f);e.target.value=""};
-$("egp").oninput=e=>{S.egp=e.target.value;save();render()};
+$("egp").oninput=e=>{S.egp=e.target.value;S.egpLiveMode=false;save();render()};
 [24,21,18].forEach(k=>{$("h"+k).oninput=e=>{S["p"+k]=e.target.value;S.liveMode=false;save();render()}});
 $("year").onchange=e=>{S.year=+e.target.value;save();render()};
 let photoP=null;$("photo").onchange=e=>read(e.target.files[0],d=>{photoData=null;photoP=d?enhance(d):null});
@@ -706,7 +709,29 @@ async function fetchLive(){
  save();if(changed||!document.querySelector("#liveStatus").textContent.includes("🟢"))render();else $("liveStatus").textContent=liveInfo;
 }
 $("liveBtn").onclick=()=>{if(S.liveMode===false){S.liveMode=true;liveInfo="";save();render()}fetchLive()};
-fetchLive();setInterval(fetchLive,10000);
+/* ===== سعر الريال بالجنيه: سعر السوق من نفس مصادر العملات، مش سعر موبايلي باي (سعره جوه تطبيقه بس) ===== */
+const EGP_SOURCES=[
+ {name:{ar:"currency-api",en:"currency-api"},url:"https://latest.currency-api.pages.dev/v1/currencies/sar.json"},
+ {name:{ar:"jsDelivr",en:"jsDelivr"},url:"https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/sar.json"}
+];
+let egpLastFetch=0;
+async function fetchEgp(force){
+ if(S.egpLiveMode===false)return;
+ if(!force&&Date.now()-egpLastFetch<300000)return;
+ egpLastFetch=Date.now();
+ let got=null,src=null;
+ for(const q of EGP_SOURCES){try{const r=await fetch(q.url);if(!r.ok)throw 0;const d=await r.json();const v=d&&d.sar&&d.sar.egp;if(!v||!isFinite(v))throw 0;got={rate:v,date:d.date};src=q;break}catch(e){}}
+ if(S.egpLiveMode===false)return;
+ if(!got){egpInfo=S.lang==="ar"?"🔴 انقطع الاتصال بسعر الريال بالجنيه، بحاول تاني أوتوماتيك… (المعروض آخر سعر معروف)":"🔴 SAR→EGP connection lost, retrying automatically… (showing last known rate)";render();return}
+ const changed=Math.abs((parseFloat(S.egp)||0)-got.rate)>0.0004;
+ S.egp=got.rate.toFixed(4);
+ egpInfo=S.lang==="ar"
+  ?"🟡 ١ ريال = "+got.rate.toFixed(4)+" جنيه · سعر السوق بتاريخ "+got.date+" · المصدر: "+src.name.ar+" (بيتحدث يوميًا) · مش سعر موبايلي باي، سعره جوه تطبيقه بس"
+  :"🟡 1 SAR = "+got.rate.toFixed(4)+" EGP · market rate dated "+got.date+" · Source: "+src.name.en+" (daily) · not the Mobily Pay rate, theirs is in-app only";
+ save();if(changed)render();else $("egpStatus").textContent=egpInfo;
+}
+$("egpBtn").onclick=()=>{if(S.egpLiveMode===false){S.egpLiveMode=true;egpInfo="";save();render()}fetchEgp(true)};
+fetchLive();fetchEgp(true);setInterval(()=>{fetchLive();fetchEgp()},10000);
 </script>
 </body>
 </html>
