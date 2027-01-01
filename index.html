@@ -13,8 +13,8 @@ const DB_ENDPOINT=''; /* <-- paste Apps Script web-app URL (/exec) here after se
    VIEW_IS_OWNER=true so unlocking also enables owner mode). Empty hash =
    gate off. NOTE: interface-level until Apps Script enforces read access
    server-side; the static data files remain directly fetchable. */
-const VIEW_HASH='',VIEW_IS_OWNER=true; /* Karam: viewing requires HIS owner password, same one, no separate view password */
-const viewUnlocked=()=>{if(!VIEW_HASH)return true;try{return localStorage.getItem('gold-view-unlock')===VIEW_HASH||!!localStorage.getItem('gold-db-pin')}catch(e){return false}};
+const VIEW_HASH='fe4014cc44eac6b8b4fd95126361c79401cb8ab0708641244d7b978f374115bb',VIEW_IS_OWNER=true; /* Karam: viewing requires HIS owner password, same one, no separate view password */
+const viewUnlocked=()=>{if(!VIEW_HASH)return true;try{return localStorage.getItem('gold-view-unlock')===VIEW_HASH}catch(e){return false}};
 const sha256hex=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const DB_APP='gold',SHARED_SRC=DB_ENDPOINT?DB_ENDPOINT+'?app='+DB_APP:'pieces.json';
 const pin=()=>{try{return localStorage.getItem('gold-db-pin')||''}catch(e){return''}};
@@ -69,11 +69,12 @@ function updateDbUI(){
   if(el&&(!el.textContent||el.textContent===idleMsg))el.textContent=m;
   idleMsg=m;
 }
-$('dbPinBtn').onclick=()=>{
+$('dbPinBtn').onclick=async()=>{
   if(pin()){if(confirm(ar()?'قفل وضع المالك على هذا الجهاز؟':'Lock owner mode on this device?')){try{localStorage.removeItem('gold-db-pin')}catch(e){}updateDbUI();render()}return}
   const p=prompt(ar()?'رقم المالك (PIN) لتفعيل التحديث التلقائي على هذا الجهاز:':'Owner PIN to enable auto-update on this device:');
   if(!p)return;
-  try{localStorage.setItem('gold-db-pin',p)}catch(e){}
+  if(VIEW_HASH&&await sha256hex(p)!==VIEW_HASH)return alert(ar()?'الباسوورد غلط':'Wrong password');
+  try{localStorage.setItem('gold-db-pin',p);localStorage.setItem('gold-view-unlock',VIEW_HASH)}catch(e){}
   updateDbUI();render();
   if(!DB_ENDPOINT)alert(ar()?'تم حفظ الرقم على جهازك، لكن قاعدة البيانات غير مربوطة بعد.':'PIN saved on this device, but the database is not connected yet.');
   else scheduleSync(true); /* first owner sync uploads current pieces + photos */
