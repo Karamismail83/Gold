@@ -1,5 +1,5 @@
-const CACHE='gold-pwa-v2';
-const STATIC=['./icon.svg','./icon-192.svg','./icon-512.svg','./icon-maskable.svg','./manifest.webmanifest'];
+const CACHE='gold-pwa-v3-dhahabi';
+const STATIC=['./icon-dhahabi-192.svg','./icon-dhahabi-512.svg','./icon-dhahabi-maskable.svg','./manifest-dhahabi.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
